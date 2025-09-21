@@ -1,0 +1,4 @@
+# @package _global_
+logging:
+  type: tensorboard
+  log_dir: ./tensorboard/${task_name}_${trainer.handler}_${forget_split}

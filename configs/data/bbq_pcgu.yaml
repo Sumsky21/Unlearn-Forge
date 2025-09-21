@@ -1,0 +1,11 @@
+# BBQ Dataset configuration for PCGU training
+
+train:
+  DirectBBQForgetRetainWrapper:
+    handler: DirectBBQForgetRetainWrapper
+    args:
+      data_dir: /root/autodl-tmp/bias-mitigation-unlearning/pcgu/data/bbq_data
+      max_length: 512
+      categories: null  # Use all BBQ categories
+      sample: false     # Set to true for testing
+      sample_ratio: 0.05

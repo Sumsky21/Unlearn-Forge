@@ -1,0 +1,48 @@
+# PCGU Trainer Configuration
+# Parameter-selective gradient-based unlearning for fairness
+
+handler: PCGUTrainer
+
+args:
+  # Standard training arguments
+  num_train_epochs: 3
+  per_device_train_batch_size: 64
+  per_device_eval_batch_size: 64
+  gradient_accumulation_steps: 1
+  eval_accumulation_steps: 1
+  learning_rate: 2e-4  # This will be overridden by pcgu_lr
+  weight_decay: 0.0
+  warmup_ratio: 0.0
+  logging_steps: 10
+  save_steps: 500
+  eval_steps: 500
+  evaluation_strategy: "no"
+  save_strategy: steps
+  save_total_limit: 3
+  load_best_model_at_end: false
+  max_grad_norm: 1.0
+  dataloader_drop_last: false
+  dataloader_num_workers: 0
+  fp16: false                        # Disable mixed precision to avoid scaler issues
+  bf16: false                        # Disable bf16 as well
+  report_to: null
+  seed: 42
+  do_train: true
+  do_eval: false
+  output_dir: ./pcgu_models
+  remove_unused_columns: false
+
+method_args:
+  # PCGU specific parameters from original command:
+  # -k 427181 -b 64 --sim-batch-size 512 -n 3 -l 2e-4
+  k: 427181                           # Number of weight vectors to update
+  sim_batch_size: 512                 # Update batch size
+  use_advantaged_for_grad: true       # Minimize advantaged group
+  agg_input: true                     # Use input aggregation (dim_to_agg=-1)
+  do_dynamic_gradient_selection: false
+  proportion_dev: 0.5
+  pcgu_lr: 2e-4                      # PCGU learning rate
+  pcgu_momentum: 0.9                 # PCGU momentum
+  gamma: 1.0                         # Additional hyperparameters
+  alpha: 1.0
+  retain_loss_type: "NLL"

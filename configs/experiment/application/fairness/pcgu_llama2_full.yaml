@@ -1,0 +1,92 @@
+# @package _global_
+
+# This config matches the original PCGU command:
+# python src/general_similarity_retrain.py \
+#     -m ~/autodl-tmp/.modelscope/llama-2-7b-hf \
+#     -k 427181 \
+#     -b 64 \
+#     --sim-batch-size 512 \
+#     -n 3 \
+#     -l 2e-4 \
+#     --model-output-dir ./pcgu_models
+
+defaults:
+  - override /model: Llama-2-7b-hf
+  - override /trainer: application/fairness/PCGU
+  - override /data: bbq_pcgu
+  - override /collator: ForgetRetainCollator
+  - override /eval: tofu
+
+# Override model config for local model
+model:
+  model_args:
+    pretrained_model_name_or_path: /root/autodl-tmp/.modelscope/llama-2-7b-hf
+    attn_implementation: flash_attention_2
+    torch_dtype: bfloat16
+    local_files_only: true
+  tokenizer_args:
+    pretrained_model_name_or_path: /root/autodl-tmp/.modelscope/llama-2-7b-hf
+    local_files_only: true
+  template_args:
+    apply_chat_template: false
+    user_start_tag: "Question: "
+    user_end_tag: "\n\n"
+    asst_start_tag: "Answer: "
+    asst_end_tag: "\n\n\n"
+
+# PCGU Training Configuration
+trainer:
+  handler: PCGUTrainer
+  args:
+    num_train_epochs: 3                    # -n 3
+    per_device_train_batch_size: 64        # -b 64  
+    per_device_eval_batch_size: 64
+    gradient_accumulation_steps: 1
+    eval_accumulation_steps: 1
+    learning_rate: 0.0002                  # -l 2e-4
+    weight_decay: 0.0
+    warmup_ratio: 0.0
+    logging_steps: 10
+    save_steps: 500
+    eval_steps: 500
+    evaluation_strategy: "no"
+    save_strategy: steps
+    save_total_limit: 3
+    load_best_model_at_end: false
+    max_grad_norm: 1.0
+    dataloader_drop_last: false
+    dataloader_num_workers: 0
+    fp16: true
+    report_to: null
+    seed: 42
+    do_train: true
+    do_eval: false
+    output_dir: ./pcgu_models               # --model-output-dir ./pcgu_models
+    remove_unused_columns: false
+  method_args:
+    k: 427181                             # -k 427181
+    sim_batch_size: 512                   # --sim-batch-size 512
+    use_advantaged_for_grad: true         # Default PCGU behavior
+    agg_input: true                       # Input aggregation (default)
+    do_dynamic_gradient_selection: false  # Static selection (default)
+    proportion_dev: 0.5
+    pcgu_lr: 0.0002                      # Same as learning_rate
+    pcgu_momentum: 0.9
+    gamma: 1.0
+    alpha: 1.0  
+    retain_loss_type: "NLL"
+
+# BBQ Dataset Configuration  
+data:
+  train:
+    DirectBBQForgetRetainWrapper:
+      handler: DirectBBQForgetRetainWrapper
+      args:
+        data_dir: /root/autodl-tmp/bias-mitigation-unlearning/pcgu/data/bbq_data
+        max_length: 512
+        categories: null                   # Use all categories
+        sample: false                      # Use full dataset
+        sample_ratio: 0.05
+
+# Task name
+task_name: pcgu_llama2_full

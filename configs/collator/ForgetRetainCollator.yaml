@@ -1,0 +1,5 @@
+# Forget-Retain Collator for PCGU training
+
+ForgetRetainCollator:
+  handler: ForgetRetainCollator
+  args: {}

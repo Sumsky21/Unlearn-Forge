@@ -1,0 +1,13 @@
+# @package _global_
+logging:
+  type: wandb
+  project: open-unlearning-pro
+  name: ${task_name}
+  tags: 
+    - ${trainer.handler}
+    - ${forget_split}
+  config:
+    # Additional wandb config can be added here
+    save_code: true
+    mode: offline  # or "offline" for offline logging
+    dir: ./

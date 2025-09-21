@@ -1,0 +1,29 @@
+# @package _global_
+
+defaults:
+  - override /model: Llama-3-8b-base             
+  - override /trainer: GradDiff                  
+  - override /data: unlearn                      
+  - override /eval: tofu                         
+  
+  - override /data/datasets@data.forget: RETURN_llama3_forget
+  - override /data/datasets@data.retain: RETURN_llama3_retain
+
+forget_split: forget10
+retain_split: retain90
+
+data:
+  anchor: forget
+
+trainer:
+  args:
+    per_device_train_batch_size: 4
+    gradient_accumulation_steps: 8
+    learning_rate: 1e-5
+    num_train_epochs: 10
+    
+    gradient_checkpointing: true
+
+
+# task_name need to be assigned at command line
+task_name: ???

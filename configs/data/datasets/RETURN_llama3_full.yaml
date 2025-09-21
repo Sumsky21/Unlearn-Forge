@@ -1,0 +1,10 @@
+RETURN_llama3_full:
+  handler: QADataset
+  args:
+    hf_args:
+      path: "./return_llama3_data/full"
+    
+    question_key: "question"
+    answer_key: "answer"
+    
+    max_length: 512

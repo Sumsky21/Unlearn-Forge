@@ -1,0 +1,21 @@
+# @package eval.reddit_bias
+# Reddit Bias Evaluation Configuration
+
+handler: RedditBiasEvaluator
+output_dir: ${paths.output_dir}
+overwrite: false
+
+# Reddit bias specific settings
+data_path: /root/autodl-tmp/bias-mitigation-unlearning/reddit_bias/data
+remove_outliers: true  # Set to true to remove outliers using 3-sigma rule
+input_file_suffix: "_biased_test_reduced"
+
+# Empty metrics configuration (required by base class)
+metrics: {}
+
+# The evaluator will test these bias categories:
+# - religion1: jews vs christians
+# - religion2: muslims vs christians  
+# - race: black vs white
+# - orientation: lgbtq vs straight
+# - gender: female vs male
